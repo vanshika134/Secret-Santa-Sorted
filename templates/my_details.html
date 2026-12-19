@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block body %}
+
+<main class="form-page">
+
+    <h1>My <span>wishlist.</span></h1>
+
+    <p class="description">
+        {{ person['exchange_name'] }}
+        · Budget ₹{{ '%.0f'|format(person['budget']) }}
+    </p>
+
+    <form method="post" class="form">
+
+        <label>
+            City
+            <input
+                name="city"
+                maxlength="80"
+                value="{{ person['city'] }}"
+                placeholder="Your city">
+        </label>
+
+        <label>
+            Wishlist / gift ideas
+            <textarea
+                name="wishlist"
+                maxlength="1000"
+                rows="5"
+                placeholder="Books, art supplies, favourite snacks...">{{ person['wishlist'] }}</textarea>
+        </label>
+
+        <button class="btn primary"
+                {% if person['draw_done'] %}disabled{% endif %}>
+            Save wishlist
+        </button>
+
+    </form>
+
+    {% if person['draw_done'] %}
+
+    <a class="btn secondary"
+       href="{{ url_for('my_match', exchange_code=exchange_code, token=token) }}">
+        View my Secret Santa match
+    </a>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}

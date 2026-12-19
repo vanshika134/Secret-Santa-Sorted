@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Host Dashboard{% endblock %}
+
+{% block body %}
+<main class="dashboard">
+
+    <div class="tag">🎅 HOST DASHBOARD</div>
+
+    <h1>{{ exchange['exchange_name'] }}</h1>
+
+    <p class="description">
+        Code: <strong>{{ exchange['exchange_code'] }}</strong>
+        · Gift budget: ₹{{ '%.0f'|format(exchange['budget']) }}
+    </p>
+
+    <h2>Participants ({{ participants|length }})</h2>
+
+    <div class="people">
+        {% for p in participants %}
+        <article class="person">
+            <strong>{{ p['participant_name'] }}</strong>
+            <span>{{ p['city'] or 'City not added' }}</span>
+
+            {% if p['wishlist'] %}
+            <small>Wishlist: {{ p['wishlist'] }}</small>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if not exchange['draw_done'] %}
+
+        <p class="notice">
+            The draw requires at least 3 participants.
+            Once started, it cannot be undone.
+        </p>
+
+        <form method="post"
+              onsubmit="return confirm('Start the draw? Participants will be able to view their private matches.');">
+
+            <button class="btn primary"
+                    {% if participants|length < 3 %}disabled{% endif %}>
+                Start Secret Santa Draw
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <h2>🎉 Draw completed</h2>
+
+        <p class="notice">
+            For privacy, this dashboard does not reveal everyone's receiver.
+            Share each participant's private link below individually.
+        </p>
+
+        <div class="people">
+
+            {% for a in assignments %}
+            <article class="person">
+
+                <strong>{{ a['giver'] }}</strong>
+
+                <button
+    class="btn small"
+    type="button"
+    data-url="{{ url_for('my_match', exchange_code=exchange['exchange_code'], token=a['giver_token']) }}"
+    onclick="navigator.clipboard.writeText(location.origin + this.dataset.url)">
+    Copy private link
+</button>
+
+            </article>
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</main>
+{% endblock %}
